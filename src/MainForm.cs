@@ -39,7 +39,8 @@ namespace StreamLauncher
 
         private CheckBox _cbSkip, _cbAutoRun, _cbConfirmClose, _cbExitAfterClose;
         private Button _btnSave, _btnTree, _btnStartMenu, _btnUpdate, _btnCloseAll, _btnCancel, _btnRun, _btnMonitor;
-        private MonitorForm _monitor;
+        /// <summary>配信モニターの引っ越し先。</summary>
+        private const string KurokoPage = "https://github.com/Linn-0412/Kuroko/releases/latest";
         private TextBox _log;
 
         public MainForm(string startupCommand, bool justUpdated)
@@ -108,6 +109,7 @@ namespace StreamLauncher
             _addMenu.Items.Add("VRCast", null, (s, e) => AddApp(Presets.VRCast()));
             _addMenu.Items.Add("CommentDeck(コメント表示)", null, (s, e) => AddApp(Presets.CommentDeck(), beforeObs: true));
             _addMenu.Items.Add("LiveAnnouncer(配信開始の告知)", null, (s, e) => AddApp(Presets.LiveAnnouncer()));
+            _addMenu.Items.Add("Kuroko(配信の見守り・身バレ防止)", null, (s, e) => AddApp(Presets.Kuroko()));
 
             // --- 選択中アプリの設定
             _gEdit = Add<GroupBox>(this, 220, 4, 530, 376, "アプリの設定");
@@ -158,7 +160,7 @@ namespace StreamLauncher
             _cbAutoRun = Add<CheckBox>(this, 280, 388, 270, 22, "開いたらすぐに起動を始める");
             _cbConfirmClose = Add<CheckBox>(this, 556, 388, 194, 22, "全部終了の前に確認する");
             _cbExitAfterClose = Add<CheckBox>(this, 12, 412, 400, 22, "全部終了したらランチャーも閉じる");
-            _btnMonitor = Add<Button>(this, 636, 406, 114, 30, "配信モニター");
+            _btnMonitor = Add<Button>(this, 636, 406, 114, 30, "Kuroko(見守り)");
 
             _btnSave = Add<Button>(this, 10, 440, 80, 34, "設定を保存");
             _btnTree = Add<Button>(this, 94, 440, 90, 34, "UI要素一覧");
@@ -213,12 +215,8 @@ namespace StreamLauncher
             _btnRun.Click += async (s, e) => await RunAsync();
             _btnUpdate.Click += async (s, e) => await UpdateAsync();
             _btnStartMenu.Click += (s, e) => ToggleStartMenu();
-            _btnMonitor.Click += (s, e) => OpenMonitor();
-            FormClosing += (s, e) =>
-            {
-                _cts?.Cancel();
-                if (_monitor != null && !_monitor.IsDisposed) _monitor.Close();
-            };
+            _btnMonitor.Click += (s, e) => OpenKuroko();
+            FormClosing += (s, e) => _cts?.Cancel();
             Shown += async (s, e) =>
             {
                 // Stream Deck などから2つ目が起動されたときの命令を受け取る
@@ -228,6 +226,7 @@ namespace StreamLauncher
                     catch { }
                 });
                 if (_justUpdated) Log($"v{Updater.CurrentVersionText} に更新しました");
+                ShowKurokoNoticeOnce();
                 _ = AutoCheckUpdateAsync();
                 // 更新直後の再起動では自動起動しない(アプリは起動済みのはず)
                 if (!_justUpdated) await HandleCommandAsync(_startupCommand, fromOtherInstance: false);
@@ -442,12 +441,58 @@ namespace StreamLauncher
             }
         }
 
-        private void OpenMonitor()
+        // ------------------------------------------------------------ 配信モニター → Kuroko
+
+        /// <summary>Kuroko を探す(リストに入れていればその場所、なければ「Windows 起動時に開始」の登録やユーザーフォルダ)。</summary>
+        private string FindKuroko()
         {
-            if (_monitor == null || _monitor.IsDisposed) _monitor = new MonitorForm();
-            _monitor.Show();
-            if (_monitor.WindowState == FormWindowState.Minimized) _monitor.WindowState = FormWindowState.Normal;
-            _monitor.Activate();
+            try
+            {
+                foreach (var app in CollectSettings().Apps)
+                    if (string.Equals((app.ExeName ?? "").Trim(), "Kuroko.exe", StringComparison.OrdinalIgnoreCase) && app.ResolveExe() is string exe)
+                        return exe;
+            }
+            catch { }
+            return Presets.Kuroko().ResolveExe();
+        }
+
+        /// <summary>「Kuroko(見守り)」ボタン: Kuroko があれば起動(起動中なら画面が開く)、なければダウンロードページへ案内する。</summary>
+        private void OpenKuroko()
+        {
+            var exe = FindKuroko();
+            if (exe != null)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) })?.Dispose();
+                    Log("Kuroko を開きました");
+                    return;
+                }
+                catch (Exception ex) { Log("Kuroko を起動できませんでした: " + ex.Message); }
+            }
+            if (MessageBox.Show(this,
+                    "配信モニターは「Kuroko」に引っ越しました。\r\n\r\n" +
+                    "Kuroko は OBS のドックで配信を見守るアプリです。配信モニターと同じ回線・負荷・フィルターのチェックに加えて、" +
+                    "身バレ防止(個人情報が映ったら目隠し)・配信前チェック・しゃべりサポートなどができます。" +
+                    "配信モニターの設定は、Kuroko を最初に起動したときに自動で引き継ぎます。\r\n\r\n" +
+                    "ダウンロードページを開きますか?",
+                    "Kuroko(配信の見守り)", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                try { Process.Start(new ProcessStartInfo(KurokoPage) { UseShellExecute = true })?.Dispose(); } catch { }
+        }
+
+        /// <summary>更新後に 1 回だけ「配信モニターは Kuroko に引っ越しました」と案内する(Kuroko がまだない人だけ)。</summary>
+        private void ShowKurokoNoticeOnce()
+        {
+            var flag = Path.Combine(Settings.FolderPath, "kuroko-notice.flag");
+            try
+            {
+                if (File.Exists(flag)) return;
+                Directory.CreateDirectory(Settings.FolderPath);
+                File.WriteAllText(flag, DateTime.Now.ToString("s"));
+            }
+            catch { return; }
+            Log("配信モニターは Kuroko に引っ越しました(「Kuroko(見守り)」ボタンから)");
+            if (FindKuroko() == null) OpenKuroko();
         }
 
         private void BringToFrontNow()
@@ -519,7 +564,6 @@ namespace StreamLauncher
             {
                 await RunSequenceAsync(s, _cts.Token);
                 Log("完了しました");
-                if (MonitorSettings.Load().OpenAfterLaunch) OpenMonitor();
             }
             catch (OperationCanceledException) { Log("中止しました"); }
             catch (Exception ex) { Log("エラー: " + ex.Message); }

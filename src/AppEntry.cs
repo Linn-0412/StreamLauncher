@@ -158,6 +158,24 @@ namespace StreamLauncher
             return a;
         }
 
+        /// <summary>Kuroko(配信の見守り・身バレ防止。配信モニターの引っ越し先)。zip 展開なので「Windows 起動時に開始」の登録とユーザーフォルダから探す。</summary>
+        public static AppEntry Kuroko(bool detect = true)
+        {
+            var a = new AppEntry
+            {
+                Name = "Kuroko",
+                ExeName = "Kuroko.exe",
+                Args = "--startup", // 通知を出さずにタスクトレイで待機
+            };
+            if (detect)
+            {
+                var fromRun = AppLocator.FindRunEntryFolder("Kuroko");
+                a.AppPath = AppLocator.FindAppFolder(fromRun == null ? new string[0] : new[] { fromRun },
+                    null, "Kuroko", new[] { a.ExeName }, AppLocator.UserFolders);
+            }
+            return a;
+        }
+
         /// <summary>初回のリスト。見つからなかったアプリはチェックを外しておく。</summary>
         public static List<AppEntry> Defaults()
         {
