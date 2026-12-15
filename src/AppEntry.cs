@@ -119,6 +119,36 @@ namespace StreamLauncher
             return a;
         }
 
+        /// <summary>VTube Studio(Steam 版)。Steam のライブラリ(別ドライブ含む)から探す。</summary>
+        public static AppEntry VTubeStudio(bool detect = true)
+        {
+            var a = new AppEntry { Name = "VTube Studio", ExeName = "VTube Studio.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(AppLocator.SteamGameFolders("VTube Studio"),
+                    null, "VTube Studio", new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
+        /// <summary>わんコメ(コメントビューア)。OBS のブラウザソースが読みに来るので OBS より先に起動する。</summary>
+        public static AppEntry OneComme(bool detect = true)
+        {
+            // exe 名が版によって違っても見つけられるように、いくつかの名前で探す
+            var names = new[] { "OneComme.exe", "わんコメ.exe" };
+            var a = new AppEntry { Name = "わんコメ", ExeName = names[0] };
+            if (!detect) return a;
+            var programs = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
+            foreach (var reg in new[] { "わんコメ", "OneComme" })
+            {
+                a.AppPath = AppLocator.FindAppFolder(
+                    new[] { System.IO.Path.Combine(programs, "onecomme"), System.IO.Path.Combine(programs, "わんコメ"), PF("OneComme"), PF("わんコメ") },
+                    reg, reg, names, AppLocator.UserFolders);
+                if (a.AppPath != "") break;
+            }
+            var exe = AppLocator.ResolveExe(a.AppPath, names);
+            if (exe != null) a.ExeName = System.IO.Path.GetFileName(exe);
+            return a;
+        }
+
         /// <summary>VRCast(VRChat アバターを OBS に出す)。zip 展開なのでユーザーフォルダ内も探す。</summary>
         public static AppEntry VRCast(bool detect = true)
         {
