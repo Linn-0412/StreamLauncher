@@ -170,13 +170,16 @@ namespace StreamLauncher
             return a;
         }
 
-        /// <summary>ゆかりねっと(音声認識の字幕)。zip 展開なのでユーザーフォルダ内も探す。exe 名が違っても見つけられるよう複数の名前で探す。</summary>
+        /// <summary>ゆかりねっと(音声認識の字幕)。MSI は Program Files\OKAYULU STYLE\ゆかりねっと に入れる(アプリ一覧に場所が載らない)。
+        /// 古い zip 版もあるのでユーザーフォルダ内も探し、exe 名が違っても見つけられるよう複数の名前で探す。</summary>
         public static AppEntry Yukarinette(bool detect = true)
         {
             var names = new[] { "Yukarinette.exe", "ゆかりねっと.exe" };
             var a = new AppEntry { Name = "ゆかりねっと", ExeName = names[0] };
             if (!detect) return a;
-            a.AppPath = AppLocator.FindAppFolder(new string[0], null, "ゆかりねっと", names, AppLocator.UserFolders);
+            a.AppPath = AppLocator.FindAppFolder(
+                new[] { PF(@"OKAYULU STYLE\ゆかりねっと"), PF86(@"OKAYULU STYLE\ゆかりねっと") },
+                null, "ゆかりねっと", names, AppLocator.UserFolders);
             var exe = AppLocator.ResolveExe(a.AppPath, names);
             if (exe != null) a.ExeName = System.IO.Path.GetFileName(exe);
             return a;
