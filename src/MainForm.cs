@@ -107,8 +107,12 @@ namespace StreamLauncher
             _addMenu.Items.Add("CastCraft(Screen も起動)", null, (s, e) => AddApp(Presets.CastCraft()));
             _addMenu.Items.Add("VSeeFace", null, (s, e) => AddApp(Presets.VSeeFace()));
             _addMenu.Items.Add("VTube Studio", null, (s, e) => AddApp(Presets.VTubeStudio()));
+            _addMenu.Items.Add("nizima LIVE", null, (s, e) => AddApp(Presets.NizimaLive()));
+            _addMenu.Items.Add("VMagicMirror", null, (s, e) => AddApp(Presets.VMagicMirror()));
             _addMenu.Items.Add("VRCast", null, (s, e) => AddApp(Presets.VRCast()));
             _addMenu.Items.Add("わんコメ(コメントビューア)", null, (s, e) => AddApp(Presets.OneComme(), beforeObs: true));
+            _addMenu.Items.Add("棒読みちゃん(読み上げ)", null, (s, e) => AddApp(Presets.BouyomiChan()));
+            _addMenu.Items.Add("VOICEVOX(読み上げ音声)", null, (s, e) => AddApp(Presets.Voicevox()));
             _addMenu.Items.Add("CommentDeck(コメント表示)", null, (s, e) => AddApp(Presets.CommentDeck(), beforeObs: true));
             _addMenu.Items.Add("LiveAnnouncer(配信開始の告知)", null, (s, e) => AddApp(Presets.LiveAnnouncer()));
             _addMenu.Items.Add("Kuroko(配信の見守り・身バレ防止)", null, (s, e) => AddApp(Presets.Kuroko()));

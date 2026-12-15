@@ -129,6 +129,48 @@ namespace StreamLauncher
             return a;
         }
 
+        /// <summary>nizima LIVE(Live2D のトラッキング)。インストール先は人によって違うのでアプリ一覧・ショートカットからも探す。</summary>
+        public static AppEntry NizimaLive(bool detect = true)
+        {
+            var a = new AppEntry { Name = "nizima LIVE", ExeName = "nizima_live.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(
+                    new List<string>(AppLocator.SteamGameFolders("nizima LIVE")) { PF("nizima LIVE"), PF86("nizima LIVE"), @"C:\nizima LIVE" }.ToArray(),
+                    "nizima LIVE", "nizima LIVE", new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
+        /// <summary>VMagicMirror(VRM のキーボード・マウス連動)。zip 展開なのでユーザーフォルダ内も探す(Steam 版も見る)。</summary>
+        public static AppEntry VMagicMirror(bool detect = true)
+        {
+            var a = new AppEntry { Name = "VMagicMirror", ExeName = "VMagicMirror.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(AppLocator.SteamGameFolders("VMagicMirror"),
+                    "VMagicMirror", "VMagicMirror", new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
+        /// <summary>棒読みちゃん(コメント読み上げ)。zip 展開なのでユーザーフォルダ内も探す。</summary>
+        public static AppEntry BouyomiChan(bool detect = true)
+        {
+            var a = new AppEntry { Name = "棒読みちゃん", ExeName = "BouyomiChan.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(new string[0], null, "棒読みちゃん",
+                    new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
+        /// <summary>VOICEVOX(読み上げ音声)。既定は %LOCALAPPDATA%\Programs\VOICEVOX、変えていてもアプリ一覧から探す。</summary>
+        public static AppEntry Voicevox(bool detect = true)
+        {
+            var a = new AppEntry { Name = "VOICEVOX", ExeName = "VOICEVOX.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(
+                    new[] { System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\VOICEVOX") },
+                    "VOICEVOX", "VOICEVOX", new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
         /// <summary>わんコメ(コメントビューア)。OBS のブラウザソースが読みに来るので OBS より先に起動する。</summary>
         public static AppEntry OneComme(bool detect = true)
         {

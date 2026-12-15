@@ -9,7 +9,7 @@
   - OBS など強制終了すると困るアプリは、強制終了の前に確認
 - OBS / CastCraft / VSeeFace のプリセット入り(初回に自動で場所を探します)
 - VRCast(VRChat のアバターを OBS に出すアプリ)も「追加 ▼」から追加できます。起動時の「配信モード」ボタンは、VSeeFace の「スタート」と同じく「位置を記録」で押せます
-- わんコメ(コメントビューア)/ VTube Studio(Steam 版)も「追加 ▼」から追加できます。わんコメは OBS より前に入ります(OBS のブラウザソースがわんコメに読みに来るため)
+- VTube Studio(Steam 版)/ nizima LIVE / VMagicMirror(アバター)、わんコメ(コメントビューア)/ 棒読みちゃん / VOICEVOX(読み上げ)も「追加 ▼」から追加できます。わんコメは OBS より前に入ります(OBS のブラウザソースがわんコメに読みに来るため)
 - [CommentDeck](https://github.com/Linn-0412/CommentDeck)(コメント表示)/ [LiveAnnouncer](https://github.com/Linn-0412/LiveAnnouncer)(配信開始の告知)も「追加 ▼」から追加できます
 - **配信モニターは [Kuroko](https://github.com/Linn-0412/Kuroko) に引っ越しました**(v1.5.0 から)。回線・負荷・フィルターのチェックに加えて、身バレ防止・配信前チェックなどができます。配信モニターの設定は Kuroko が自動で引き継ぎます。「Kuroko(見守り)」ボタンから開けます
 - [Kuroko](https://github.com/Linn-0412/Kuroko)(配信の見守り・身バレ防止)も「追加 ▼」から追加できます
