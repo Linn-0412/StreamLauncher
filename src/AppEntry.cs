@@ -150,6 +150,38 @@ namespace StreamLauncher
             return a;
         }
 
+        /// <summary>Warudo(3D VTuber、Steam 版)。Steam のライブラリ(別ドライブ含む)から探す。</summary>
+        public static AppEntry Warudo(bool detect = true)
+        {
+            var a = new AppEntry { Name = "Warudo", ExeName = "Warudo.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(AppLocator.SteamGameFolders("Warudo"),
+                    null, "Warudo", new[] { a.ExeName });
+            return a;
+        }
+
+        /// <summary>マルチコメントビューア(MCV)。zip 展開なのでユーザーフォルダ内も探す。</summary>
+        public static AppEntry MultiCommentViewer(bool detect = true)
+        {
+            var a = new AppEntry { Name = "マルチコメントビューア", ExeName = "MultiCommentViewer.exe" };
+            if (detect)
+                a.AppPath = AppLocator.FindAppFolder(new string[0], null, "MultiCommentViewer",
+                    new[] { a.ExeName }, AppLocator.UserFolders);
+            return a;
+        }
+
+        /// <summary>ゆかりねっと(音声認識の字幕)。zip 展開なのでユーザーフォルダ内も探す。exe 名が違っても見つけられるよう複数の名前で探す。</summary>
+        public static AppEntry Yukarinette(bool detect = true)
+        {
+            var names = new[] { "Yukarinette.exe", "ゆかりねっと.exe" };
+            var a = new AppEntry { Name = "ゆかりねっと", ExeName = names[0] };
+            if (!detect) return a;
+            a.AppPath = AppLocator.FindAppFolder(new string[0], null, "ゆかりねっと", names, AppLocator.UserFolders);
+            var exe = AppLocator.ResolveExe(a.AppPath, names);
+            if (exe != null) a.ExeName = System.IO.Path.GetFileName(exe);
+            return a;
+        }
+
         /// <summary>棒読みちゃん(コメント読み上げ)。zip 展開なのでユーザーフォルダ内も探す。</summary>
         public static AppEntry BouyomiChan(bool detect = true)
         {

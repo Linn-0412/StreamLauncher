@@ -17,9 +17,10 @@
 ■ 起動リスト
 - 追加 ▼ … 「アプリを選んで追加…」で好きな exe を追加できます。
              OBS / CastCraft / VSeeFace / VTube Studio / nizima LIVE /
-             VMagicMirror / VRCast / わんコメ / 棒読みちゃん / VOICEVOX /
+             VMagicMirror / Warudo / VRCast / わんコメ / マルチコメントビューア /
+             棒読みちゃん / VOICEVOX / ゆかりねっと /
              CommentDeck / LiveAnnouncer / Kuroko はプリセットから追加できます
-             (わんコメ と CommentDeck は OBS より前に入ります)。
+             (わんコメ・マルチコメントビューア・CommentDeck は OBS より前に入ります)。
 - 削除 / ↑ 上へ / ↓ 下へ … 選択中のアプリを削除・並べ替え
 - チェックを外したアプリは起動しません(リストには残ります)
 
